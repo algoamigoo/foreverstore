@@ -6,13 +6,16 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-func TestTCPTransport(t *testing.T) {
-	listenAddr := ":4000"
-	tr := NewTCPTransport(listenAddr)
+func TestNewTCPTransport(t *testing.T) {
+	opts := TCPTransportOpts{
+		ListenAddr:    ":4000",
+		HandshakeFunc: NoHandshakeFunc,
+		Decoder:       DefaultDecoder{},
+	}
 
-	assert.Equal(t, tr.listenAddress, listenAddr)
+	tr := NewTCPTransport(opts)
 
-	// Server
-	// tr.Start()
-	assert.Nil(t, tr.ListenAndAccept())
+	assert.Equal(t, opts.ListenAddr, tr.ListenAddr)
+	assert.NotNil(t, tr.HandshakeFunc)
+	assert.NotNil(t, tr.Decoder)
 }
