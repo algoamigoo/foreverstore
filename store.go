@@ -11,11 +11,12 @@ import (
 	"strings"
 )
 
-const defaultRootFolderName = "default root folder"
+const defaultRootFolderName = "ggnetwork"
 
 func CASPathTransformFunc(key string) PathKey {
 	hash := sha1.Sum([]byte(key))
 	hashStr := hex.EncodeToString(hash[:])
+
 	blocksize := 5
 	sliceLen := len(hashStr) / blocksize
 	paths := make([]string, sliceLen)
@@ -24,6 +25,7 @@ func CASPathTransformFunc(key string) PathKey {
 		from, to := i*blocksize, (i*blocksize)+blocksize
 		paths[i] = hashStr[from:to]
 	}
+
 	return PathKey{
 		PathName: strings.Join(paths, "/"),
 		Filename: hashStr,
@@ -105,6 +107,15 @@ func (s *Store) Delete(id string, key string) error {
 
 func (s *Store) Write(id string, key string, r io.Reader) (int64, error) {
 	return s.writeStream(id, key, r)
+}
+
+func (s *Store) WriteDecrypt(encKey []byte, id string, key string, r io.Reader) (int64, error) {
+	f, err := s.openFileForWriting(id, key)
+	if err != nil {
+		return 0, err
+	}
+	n, err := copyDecrypt(encKey, r, f)
+	return int64(n), err
 }
 
 func (s *Store) openFileForWriting(id string, key string) (*os.File, error) {

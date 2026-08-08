@@ -1,10 +1,14 @@
 package p2p
 
-import "net"
+const (
+	IncomingMessage = 0x1
+	IncomingStream  = 0x2
+)
 
-// Message holds any arbitrary data that is being sent over the
+// RPC holds any arbitrary data that is being sent over the
 // each transport between two nodes in the network.
-type Message struct {
-	From    net.Addr
+type RPC struct {
+	From    string
 	Payload []byte
+	Stream  bool
 }
